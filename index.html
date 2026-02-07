@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday Bro!</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    body{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: radial-gradient(circle at top, #1b1b1b, #000);
+      color:#fff;
+      overflow:hidden;
+      padding:24px;
+      text-align:center;
+    }
+    .card{
+      width:min(720px, 95vw);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+    }
+    h1{
+      font-size: clamp(34px, 6vw, 56px);
+      letter-spacing: 1px;
+    }
+    .name{
+      margin-top:10px;
+      font-size: clamp(20px, 3.5vw, 28px);
+      opacity:0.95;
+    }
+    .msg{
+      margin:18px auto 0;
+      line-height:1.6;
+      max-width: 60ch;
+      opacity:0.9;
+      font-size: 16px;
+    }
+    .btns{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top:22px;
+    }
+    button{
+      border:none;
+      padding:12px 16px;
+      border-radius: 14px;
+      cursor:pointer;
+      background:#fff;
+      color:#000;
+      font-weight:700;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    button:hover{transform: translateY(-2px); opacity:0.92}
+    .ghost{
+      background: transparent;
+      color:#fff;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .footer{
+      margin-top:18px;
+      opacity:0.7;
+      font-size: 13px;
+    }
+    canvas{position:fixed; inset:0; pointer-events:none;}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="card">
+    <h1>🎉 Happy Birthday, Bro! 🎂</h1>
+    <div class="name" id="broName">To: My Brother ❤️</div>
+
+    <p class="msg" id="message">
+      Wishing you a year full of wins, good health, and big dreams coming true.
+      You’re not just my brother — you’re my guy. 🖤
+    </p>
+
+    <div class="btns">
+      <button onclick="burst()">🎆 Fireworks</button>
+      <button class="ghost" onclick="toggleMusic()">🎵 Music</button>
+      <button class="ghost" onclick="editText()">✍️ Edit Name & Message</button>
+    </div>
+
+    <div class="footer">Made with love 💙</div>
+
+    <audio id="music" loop>
+      <!-- Optional: put your mp3 file in same folder and rename to song.mp3 -->
+      <source src="song.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <script>
+    // Quick edit prompt
+    function editText(){
+      const name = prompt("Brother's name?", "My Brother");
+      if(name) document.getElementById("broName").textContent = "To: " + name + " ❤️";
+      const msg = prompt("Write a short birthday message:", document.getElementById("message").textContent);
+      if(msg) document.getElementById("message").textContent = msg;
+      burst();
+    }
+
+    // Music toggle
+    const audio = document.getElementById('music');
+    function toggleMusic(){
+      if(audio.paused){ audio.play().catch(()=>alert("Add song.mp3 in the same folder to play music.")); }
+      else audio.pause();
+    }
+
+    // Confetti / fireworks canvas
+    const c = document.getElementById('confetti');
+    const ctx = c.getContext('2d');
+    function resize(){ c.width = innerWidth; c.height = innerHeight; }
+    addEventListener('resize', resize); resize();
+
+    let particles = [];
+    function burst(){
+      const x = Math.random()*c.width*0.8 + c.width*0.1;
+      const y = Math.random()*c.height*0.4 + c.height*0.1;
+      for(let i=0;i<160;i++){
+        particles.push({
+          x,y,
+          vx:(Math.random()-0.5)*9,
+          vy:(Math.random()-0.8)*10,
+          g:0.18,
+          life: 80 + Math.random()*40,
+          r: 2 + Math.random()*3
+        });
+      }
+    }
+    // Auto burst on load
+    burst(); setInterval(burst, 1500);
+
+    function tick(){
+      ctx.clearRect(0,0,c.width,c.height);
+      particles = particles.filter(p=>p.life>0);
+      for(const p of particles){
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life -= 1;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>
